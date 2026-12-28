@@ -13,6 +13,7 @@ import {
   Wrench,
   Cable,
 } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 
 interface NavItem {
@@ -23,24 +24,25 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { label: "Mobiles", href: "#shop-by-brand", categoryKey: "mobiles" },
-  { label: "Laptops", href: "#promotional-slider", categoryKey: "laptops" },
-  { label: "Tablets", href: "#promotional-slider", categoryKey: "tablets" },
-  { label: "Accessories", href: "#promotional-slider", categoryKey: "accessories" },
-  { label: "Audio", href: "#promotional-slider", categoryKey: "audio" },
-  { label: "Smartwatch", href: "#promotional-slider", categoryKey: "smartwatch" },
-  { label: "Repairing", href: "#hero-section", categoryKey: "repairing" },
-  { label: "Offers", href: "#vinayak-offers", categoryKey: "offers", hasGiftIcon: true },
+  { label: "Mobiles", href: "/mobiles", categoryKey: "mobiles" },
+  { label: "Laptops", href: "/laptops-tablets", categoryKey: "laptops" },
+  { label: "Tablets", href: "/laptops-tablets?type=tablet", categoryKey: "tablets" },
+  { label: "Accessories", href: "/accessories", categoryKey: "accessories" },
+  { label: "Audio", href: "/accessories?cat=audio", categoryKey: "audio" },
+  { label: "Smartwatch", href: "/accessories?cat=smartwatch", categoryKey: "smartwatch" },
+  { label: "Repairing", href: "/repairing", categoryKey: "repairing" },
+  { label: "Offers", href: "/offers", categoryKey: "offers", hasGiftIcon: true },
 ];
 
 const DROPDOWN_CATEGORIES = [
-  { name: "Smartphones (iPhone & Android)", icon: Smartphone, href: "#shop-by-brand" },
-  { name: "Laptops", icon: Laptop, href: "#promotional-slider" },
-  { name: "Tablets", icon: Tablet, href: "#promotional-slider" },
-  { name: "Chargers, Cables & Covers", icon: Cable, href: "#promotional-slider" },
-  { name: "Audio & Speakers", icon: Headphones, href: "#promotional-slider" },
-  { name: "Smartwatches", icon: Watch, href: "#promotional-slider" },
-  { name: "Mobile Repairing & Display", icon: Wrench, href: "#hero-section" },
+  { name: "Smartphones (iPhone & Android)", icon: Smartphone, href: "/mobiles?category=smartphone" },
+  { name: "Keypad Phones (Nokia, itel, Lava, Jio)", icon: Smartphone, href: "/mobiles?category=keypad" },
+  { name: "Laptops", icon: Laptop, href: "/laptops-tablets" },
+  { name: "Tablets", icon: Tablet, href: "/laptops-tablets?type=tablet" },
+  { name: "Chargers, Cables & Covers", icon: Cable, href: "/accessories" },
+  { name: "Audio & Speakers", icon: Headphones, href: "/accessories?cat=audio" },
+  { name: "Smartwatches", icon: Watch, href: "/accessories?cat=smartwatch" },
+  { name: "Mobile Repairing & Display", icon: Wrench, href: "/repairing" },
 ];
 
 export function NavigationBar() {
@@ -50,7 +52,7 @@ export function NavigationBar() {
   return (
     <nav
       aria-label="Primary store navigation"
-      className="sticky top-0 z-40 w-full bg-[#C90012] text-white shadow-[0_3px_10px_rgba(0,0,0,0.14)]"
+      className="sticky top-0 z-40 hidden w-full bg-[#C90012] text-white shadow-[0_3px_10px_rgba(0,0,0,0.14)] lg:block"
     >
       <div className="mx-auto flex h-[48px] max-w-[1480px] items-center justify-between gap-4 px-6">
         <div className="flex items-center gap-1 lg:gap-2 xl:gap-4">
@@ -80,7 +82,7 @@ export function NavigationBar() {
                 {DROPDOWN_CATEGORIES.map((cat) => {
                   const Icon = cat.icon;
                   return (
-                    <a
+                    <Link
                       key={cat.name}
                       href={cat.href}
                       onClick={() => {
@@ -91,7 +93,7 @@ export function NavigationBar() {
                     >
                       <Icon className="h-4 w-4 shrink-0 text-[#C90012]" />
                       <span>{cat.name}</span>
-                    </a>
+                    </Link>
                   );
                 })}
               </div>
@@ -104,7 +106,7 @@ export function NavigationBar() {
               const isActive = activeKey === item.categoryKey;
               return (
                 <li key={item.categoryKey}>
-                  <a
+                  <Link
                     href={item.href}
                     onClick={() => setActiveKey(item.categoryKey)}
                     className={`inline-flex h-[48px] items-center gap-1.5 whitespace-nowrap px-2.5 lg:px-3 text-[13.5px] xl:text-[14px] font-medium transition-colors hover:bg-[#870000]/80 hover:text-[#FFD500] ${
@@ -115,7 +117,7 @@ export function NavigationBar() {
                       <Gift className="h-4 w-4 shrink-0 text-[#FFD500]" strokeWidth={2.2} />
                     )}
                     <span>{item.label}</span>
-                  </a>
+                  </Link>
                 </li>
               );
             })}
@@ -123,14 +125,14 @@ export function NavigationBar() {
         </div>
 
         {/* Right: Yellow "Visit Our Store" CTA Pill matching Master Reference */}
-        <a
-          href="#store-location"
+        <Link
+          href="/#store-location"
           onClick={() => setActiveKey("visit")}
           className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#FFD500] px-4 py-1.5 text-[13px] font-bold text-[#171717] shadow-sm transition-all hover:bg-[#ffdf33] hover:shadow whitespace-nowrap"
         >
           <MapPin className="h-3.5 w-3.5 shrink-0 fill-[#171717] text-[#FFD500]" strokeWidth={2.2} />
           <span>Visit Our Store</span>
-        </a>
+        </Link>
       </div>
     </nav>
   );

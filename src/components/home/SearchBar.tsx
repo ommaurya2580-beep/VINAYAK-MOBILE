@@ -1,31 +1,36 @@
 "use client";
 
 import { Search, X } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { FormEvent, useMemo, useRef, useState } from "react";
 
 interface SearchSuggestion {
   label: string;
   category: string;
   targetId: string;
+  href?: string;
 }
 
 const DEMO_SUGGESTIONS: SearchSuggestion[] = [
-  { label: "Apple iPhone Smartphones", category: "Brand", targetId: "shop-by-brand" },
-  { label: "Samsung Galaxy 5G Phones", category: "Brand", targetId: "shop-by-brand" },
-  { label: "OnePlus Nord & Flagships", category: "Brand", targetId: "shop-by-brand" },
-  { label: "Realme Smartphones", category: "Brand", targetId: "shop-by-brand" },
-  { label: "Vivo Camera Phones", category: "Brand", targetId: "shop-by-brand" },
-  { label: "OPPO Smartphones", category: "Brand", targetId: "shop-by-brand" },
-  { label: "Motorola 5G Smartphones", category: "Brand", targetId: "shop-by-brand" },
-  { label: "Xiaomi / Redmi Phones", category: "Brand", targetId: "shop-by-brand" },
-  { label: "Fast Chargers & Data Cables", category: "Accessories", targetId: "promotional-slider" },
-  { label: "TWS Earbuds & Bluetooth Speakers", category: "Audio", targetId: "promotional-slider" },
-  { label: "Smartwatches & Fitness Bands", category: "Smartwatch", targetId: "promotional-slider" },
-  { label: "Mobile Covers & Tempered Glass", category: "Accessories", targetId: "promotional-slider" },
-  { label: "Display & Battery Repairing", category: "Repairing", targetId: "hero-section" },
+  { label: "Apple iPhone Smartphones", category: "Brand", targetId: "shop-by-brand", href: "/mobiles/apple" },
+  { label: "Samsung Galaxy 5G Phones", category: "Brand", targetId: "shop-by-brand", href: "/mobiles/samsung" },
+  { label: "OnePlus Nord & Flagships", category: "Brand", targetId: "shop-by-brand", href: "/mobiles/oneplus" },
+  { label: "Realme Smartphones", category: "Brand", targetId: "shop-by-brand", href: "/mobiles/realme" },
+  { label: "Vivo Camera Phones", category: "Brand", targetId: "shop-by-brand", href: "/mobiles/vivo" },
+  { label: "OPPO Smartphones", category: "Brand", targetId: "shop-by-brand", href: "/mobiles/oppo" },
+  { label: "Motorola 5G Smartphones", category: "Brand", targetId: "shop-by-brand", href: "/mobiles/motorola" },
+  { label: "Xiaomi / Redmi Phones", category: "Brand", targetId: "shop-by-brand", href: "/mobiles/xiaomi" },
+  { label: "All Smartphones & 5G Models", category: "Catalogue", targetId: "latest-smartphones", href: "/mobiles" },
+  { label: "Keypad Phones (Nokia, itel, Lava, JioBharat)", category: "Keypad", targetId: "shop-by-brand", href: "/mobiles?category=keypad" },
+  { label: "Fast Chargers & Data Cables", category: "Accessories", targetId: "product-categories" },
+  { label: "TWS Earbuds & Bluetooth Speakers", category: "Audio", targetId: "product-categories" },
+  { label: "Smartwatches & Fitness Bands", category: "Smartwatch", targetId: "product-categories" },
+  { label: "Mobile Covers & Tempered Glass", category: "Accessories", targetId: "product-categories" },
+  { label: "Display & Battery Repairing", category: "Repairing", targetId: "product-categories" },
 ];
 
 export function SearchBar() {
+  const router = useRouter();
   const [query, setQuery] = useState("");
   const [isOpen, setIsOpen] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -44,10 +49,15 @@ export function SearchBar() {
   function handleSelect(item: SearchSuggestion) {
     setQuery(item.label);
     setIsOpen(false);
-    setFeedback(`Demo Search Preview: Showing "${item.label}" (${item.category})`);
+    if (item.href) {
+      router.push(item.href);
+      return;
+    }
     const target = document.getElementById(item.targetId);
     if (target) {
       target.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      router.push(`/#${item.targetId}`);
     }
   }
 
@@ -59,9 +69,7 @@ export function SearchBar() {
       return;
     }
     setIsOpen(false);
-    setFeedback(
-      `Demo Search Preview for "${trimmed}" — Full catalogue search & filters will connect in the Catalogue phase.`
-    );
+    router.push(`/mobiles?q=${encodeURIComponent(trimmed)}`);
   }
 
   return (
@@ -70,10 +78,11 @@ export function SearchBar() {
         onSubmit={handleSubmit}
         role="search"
         aria-label="Search Vinayak Mobile catalogue"
-        className="flex h-[44px] w-full items-center overflow-hidden rounded-full border border-neutral-300 bg-white shadow-[0_1px_3px_rgba(0,0,0,0.06)] transition-all focus-within:border-[#C90012] focus-within:ring-2 focus-within:ring-[#C90012]/15"
+        className="flex h-[40px] w-full items-center overflow-hidden rounded-full border border-neutral-300 bg-white shadow-[0_1px_3px_rgba(0,0,0,0.06)] transition-all focus-within:border-[#C90012] focus-within:ring-2 focus-within:ring-[#C90012]/15 lg:h-[44px]"
       >
         <input
-          type="text"
+          type="search"
+          enterKeyHint="search"
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
@@ -85,7 +94,7 @@ export function SearchBar() {
             setTimeout(() => setIsOpen(false), 180);
           }}
           placeholder="Search for mobiles, accessories, brands..."
-          className="h-full flex-1 bg-transparent pl-5 pr-3 text-[14px] text-[#171717] placeholder:text-neutral-500 focus:outline-none"
+          className="h-full min-w-0 flex-1 bg-transparent pl-4 pr-2 text-[13px] text-[#171717] placeholder:text-neutral-500 focus:outline-none lg:pl-5 lg:pr-3 lg:text-[14px]"
           aria-label="Search for mobiles, accessories, brands"
         />
 
@@ -117,7 +126,7 @@ export function SearchBar() {
           <div className="flex items-center justify-between border-b border-neutral-100 bg-neutral-50 px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
             <span>{query.trim() ? "Matching Suggestions" : "Popular Searches"}</span>
             <span className="rounded bg-[#FFD500]/30 px-1.5 py-0.5 text-[10px] font-bold text-[#171717]">
-              DEMO PREVIEW
+              QUICK JUMP
             </span>
           </div>
           {filtered.length > 0 ? (

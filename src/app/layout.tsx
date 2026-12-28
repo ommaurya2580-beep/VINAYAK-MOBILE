@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MobileBottomNav } from "@/components/home/MobileBottomNav";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -10,8 +11,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className="h-full antialiased">
-      <body className="min-h-full flex flex-col bg-white text-[#171717]">
+      <body className="min-h-full flex flex-col bg-white pb-[64px] text-[#171717] lg:pb-0">
         {children}
+        <MobileBottomNav />
       </body>
     </html>
   );

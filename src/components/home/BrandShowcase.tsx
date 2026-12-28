@@ -1,16 +1,21 @@
 "use client";
 
-import { ArrowRight, MessageCircle } from "lucide-react";
-import { ReactNode, useState } from "react";
+import { ArrowRight, Loader2, MessageCircle, Smartphone, X } from "lucide-react";
+import Link from "next/link";
+import { ReactNode, useRef, useState } from "react";
+import { SmartphoneCard } from "@/components/mobiles/SmartphoneCard";
+import type { SmartphoneQueryResult } from "@/lib/smartphones-repo";
+import { BrandSlug, SmartphoneRecord } from "@/types/smartphone";
 
 interface BrandItem {
-  id: string;
+  id: BrandSlug;
   name: string;
   tagline: string;
+  isKeypad?: boolean;
   renderLogo: () => ReactNode;
 }
 
-const BRANDS: BrandItem[] = [
+const SMARTPHONE_BRANDS: BrandItem[] = [
   {
     id: "realme",
     name: "Realme",
@@ -82,7 +87,7 @@ const BRANDS: BrandItem[] = [
   {
     id: "xiaomi",
     name: "Xiaomi",
-    tagline: "Redmi Note, Xiaomi & POCO Models",
+    tagline: "Redmi Note, Xiaomi & Value 5G Models",
     renderLogo: () => (
       <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#FF6900] text-[15px] font-black tracking-tight text-white">
         mi
@@ -104,8 +109,96 @@ const BRANDS: BrandItem[] = [
   },
 ];
 
+const KEYPAD_BRANDS: BrandItem[] = [
+  {
+    id: "nokia",
+    name: "Nokia Keypad",
+    tagline: "Nokia 105, 106 4G, 110 4G, 150, 2660 Flip & UPI Keypad Phones",
+    isKeypad: true,
+    renderLogo: () => (
+      <span className="text-[14px] font-black tracking-[0.12em] text-[#005AFF]">
+        NOKIA
+      </span>
+    ),
+  },
+  {
+    id: "itel",
+    name: "itel Keypad",
+    tagline: "Power 120, it2175P, Muzik 110 & Super Guru 4G Keypad Phones",
+    isKeypad: true,
+    renderLogo: () => (
+      <span className="text-[16px] font-black italic tracking-tight text-[#E11D48]">
+        itel
+      </span>
+    ),
+  },
+  {
+    id: "lava",
+    name: "Lava Keypad",
+    tagline: "A1 Josh, A3 Vibe, Hero 600i & Gem Power Keypad Phones",
+    isKeypad: true,
+    renderLogo: () => (
+      <span className="text-[14px] font-black tracking-widest text-[#D97706]">
+        LAVA
+      </span>
+    ),
+  },
+  {
+    id: "jio",
+    name: "JioBharat / JioPhone",
+    tagline: "JioBharat V2 4G, B1, K1 & JioPhone Prima 2 4G",
+    isKeypad: true,
+    renderLogo: () => (
+      <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#0A2885] text-[11px] font-black text-white">
+        Jio
+      </span>
+    ),
+  },
+];
+
 export function BrandShowcase() {
   const [selectedBrand, setSelectedBrand] = useState<BrandItem | null>(null);
+  const [brandPhones, setBrandPhones] = useState<SmartphoneRecord[]>([]);
+  const [loadingBrand, setLoadingBrand] = useState(false);
+  const abortRef = useRef<AbortController | null>(null);
+
+  function handleSelectBrand(brand: BrandItem) {
+    if (selectedBrand?.id === brand.id) {
+      abortRef.current?.abort();
+      setSelectedBrand(null);
+      setBrandPhones([]);
+      setLoadingBrand(false);
+      return;
+    }
+
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    setSelectedBrand(brand);
+    setBrandPhones([]);
+    setLoadingBrand(true);
+
+    fetch(`/api/mobiles?brand=${brand.id}&limit=30&sort=popular`, {
+      signal: controller.signal,
+    })
+      .then((res) => res.json() as Promise<SmartphoneQueryResult>)
+      .then((data) => {
+        if (!controller.signal.aborted && data && Array.isArray(data.items)) {
+          setBrandPhones(data.items);
+        }
+      })
+      .catch((err) => {
+        if ((err as Error)?.name !== "AbortError") {
+          console.error("Failed loading brand phones:", err);
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setLoadingBrand(false);
+        }
+      });
+  }
 
   return (
     <section
@@ -113,41 +206,42 @@ export function BrandShowcase() {
       aria-label="Shop by Brand"
       className="w-full bg-white py-7"
     >
-      <div className="mx-auto max-w-[1480px] px-6">
+      <div className="mx-auto max-w-[1480px] px-3 sm:px-6">
         {/* Section Heading matching Master Reference */}
-        <div className="mb-5 flex items-center justify-between">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 sm:mb-5 sm:gap-3">
           <div className="flex items-center gap-2.5">
             <span className="h-6 w-1 rounded-full bg-[#C90012]" aria-hidden="true" />
-            <h2 className="text-[21px] font-extrabold tracking-tight text-[#171717]">
+            <h2 className="text-[18px] font-extrabold tracking-tight text-[#171717] sm:text-[21px]">
               Shop by Brand
             </h2>
+            <span className="hidden rounded-full bg-neutral-100 px-2.5 py-0.5 text-[11.5px] font-semibold text-neutral-600 sm:inline-block">
+              Touch any brand to view all phones instantly
+            </span>
           </div>
 
-          <a
-            href="#promotional-slider"
-            className="inline-flex items-center gap-1 text-[13.5px] font-bold text-[#C90012] transition-colors hover:text-[#870000]"
+          <Link
+            href="/mobiles"
+            className="inline-flex items-center gap-1 text-[12.5px] font-bold text-[#C90012] transition-colors hover:text-[#870000] sm:text-[13.5px]"
           >
             <span>View All Brands</span>
             <ArrowRight className="h-4 w-4" />
-          </a>
+          </Link>
         </div>
 
-        {/* 8 Horizontal Brand Cards */}
-        <div className="grid grid-cols-4 gap-3.5 lg:grid-cols-8">
-          {BRANDS.map((brand) => {
+        {/* Mobile Horizontally Scrollable Brand Cards -> Desktop 8 Horizontal Cards */}
+        <div className="flex gap-2.5 overflow-x-auto pb-2 lg:grid lg:grid-cols-8 lg:gap-3.5 lg:overflow-visible lg:pb-0">
+          {SMARTPHONE_BRANDS.map((brand) => {
             const isSelected = selectedBrand?.id === brand.id;
             return (
               <button
                 key={brand.id}
                 type="button"
-                onClick={() =>
-                  setSelectedBrand((prev) => (prev?.id === brand.id ? null : brand))
-                }
+                onClick={() => handleSelectBrand(brand)}
                 aria-pressed={isSelected}
-                aria-label={`Shop ${brand.name}`}
-                className={`flex h-[68px] items-center justify-center rounded-xl border bg-white px-3 transition-all duration-200 cursor-pointer ${
+                aria-label={`View all ${brand.name} phones`}
+                className={`flex h-[60px] min-w-[118px] shrink-0 items-center justify-center rounded-xl border bg-white px-3 transition-all duration-200 cursor-pointer sm:h-[68px] lg:min-w-0 ${
                   isSelected
-                    ? "border-[#C90012] ring-2 ring-[#C90012]/20 shadow-md -translate-y-0.5"
+                    ? "border-[#C90012] ring-2 ring-[#C90012]/25 shadow-md -translate-y-0.5"
                     : "border-neutral-200/90 shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:-translate-y-0.5 hover:border-[#C90012]/50 hover:shadow-md"
                 }`}
               >
@@ -157,28 +251,110 @@ export function BrandShowcase() {
           })}
         </div>
 
-        {/* Clean Interactive Brand Enquiry Drawer when a brand card is clicked */}
+        {/* Compact Keypad Phone Brands Bar */}
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-neutral-200/80 bg-neutral-50/80 px-3 py-2.5 sm:mt-3.5 sm:px-4">
+          <div className="flex w-full items-center gap-2 overflow-x-auto pb-1 sm:w-auto sm:pb-0">
+            <span className="inline-flex shrink-0 items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#C90012] sm:text-xs">
+              <Smartphone className="h-3.5 w-3.5" />
+              Keypad Phones:
+            </span>
+            {KEYPAD_BRANDS.map((kb) => {
+              const isSelected = selectedBrand?.id === kb.id;
+              return (
+                <button
+                  key={kb.id}
+                  type="button"
+                  onClick={() => handleSelectBrand(kb)}
+                  aria-pressed={isSelected}
+                  className={`inline-flex h-8 shrink-0 items-center gap-2 rounded-lg border bg-white px-3 transition-all cursor-pointer sm:h-9 sm:px-3.5 ${
+                    isSelected
+                      ? "border-[#C90012] ring-2 ring-[#C90012]/25 shadow-sm"
+                      : "border-neutral-200 hover:border-[#C90012]/50"
+                  }`}
+                >
+                  {kb.renderLogo()}
+                </button>
+              );
+            })}
+          </div>
+
+          <Link
+            href="/mobiles?category=keypad"
+            className="inline-flex items-center gap-1 text-xs font-extrabold text-[#171717] hover:text-[#C90012]"
+          >
+            <span>View All 25 Keypad Phones</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+
+        {/* Instant All-Phones Panel for the Tapped Brand */}
         {selectedBrand && (
-          <div className="mt-4 flex items-center justify-between rounded-xl border border-[#C90012]/25 bg-red-50/60 px-5 py-3 text-[13.5px]">
-            <div>
-              <span className="font-bold text-[#C90012]">{selectedBrand.name}</span>
-              <span className="mx-2 text-neutral-400">•</span>
-              <span className="text-[#171717]">{selectedBrand.tagline}</span>
-              <span className="ml-2 rounded bg-[#FFD500]/50 px-2 py-0.5 text-[11px] font-bold text-[#171717]">
-                Demo Preview — Full brand catalogue opens in next phase
-              </span>
+          <div className="mt-5 rounded-2xl border-2 border-[#C90012]/25 bg-[#F9F9FB] p-5 shadow-md">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 pb-4">
+              <div>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span className="text-lg font-black text-[#C90012]">
+                    {selectedBrand.name}
+                  </span>
+                  <span className="rounded-full bg-[#FFD500] px-2.5 py-0.5 text-xs font-extrabold text-[#171717]">
+                    {loadingBrand
+                      ? "Loading..."
+                      : `${brandPhones.length} ${
+                          selectedBrand.isKeypad ? "Keypad Models" : "Smartphones"
+                        }`}
+                  </span>
+                </div>
+                <p className="mt-0.5 text-xs font-medium text-neutral-600">
+                  {selectedBrand.tagline}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <Link
+                  href={`/mobiles/${selectedBrand.id}`}
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#FFD500] px-4 py-1.5 text-[12.5px] font-bold text-[#171717] transition-colors hover:bg-[#ffdf33]"
+                >
+                  <span>Filter &amp; Compare {selectedBrand.name}</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+                <a
+                  href={`https://wa.me/919616931943?text=${encodeURIComponent(
+                    `Hello Vinayak Mobile, please share latest price and availability for ${selectedBrand.name} phones.`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#16A34A] px-4 py-1.5 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#15803D]"
+                >
+                  <MessageCircle className="h-3.5 w-3.5" />
+                  <span>WhatsApp Enquiry</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setSelectedBrand(null)}
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-neutral-300 bg-white text-neutral-600 hover:border-[#C90012] hover:text-[#C90012] cursor-pointer"
+                  aria-label="Close brand models drawer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
             </div>
-            <a
-              href={`https://wa.me/919616931943?text=${encodeURIComponent(
-                `Hello Vinayak Mobile, please share latest price and availability for ${selectedBrand.name} smartphones.`
-              )}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#C90012] px-4 py-1.5 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#870000]"
-            >
-              <MessageCircle className="h-3.5 w-3.5" />
-              <span>Enquire {selectedBrand.name} on WhatsApp</span>
-            </a>
+
+            {loadingBrand ? (
+              <div className="flex items-center justify-center gap-2.5 py-12 text-sm font-bold text-neutral-600">
+                <Loader2 className="h-5 w-5 animate-spin text-[#C90012]" />
+                <span>Loading all {selectedBrand.name} models...</span>
+              </div>
+            ) : brandPhones.length > 0 ? (
+              <div className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+                {brandPhones.map((phone) => (
+                  <SmartphoneCard key={`brand-drawer-${phone.id}`} phone={phone} />
+                ))}
+              </div>
+            ) : (
+              <div className="py-10 text-center text-sm text-neutral-500">
+                No phones found for {selectedBrand.name} yet.
+              </div>
+            )}
           </div>
         )}
       </div>

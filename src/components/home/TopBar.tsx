@@ -2,11 +2,11 @@ import { MapPin, Phone } from "lucide-react";
 
 export function TopBar() {
   return (
-    <div className="w-full bg-gradient-to-r from-[#870000] via-[#A3000B] to-[#870000] text-white border-b border-white/10">
-      <div className="mx-auto flex h-10 max-w-[1480px] items-center justify-between px-6 text-[13px] font-medium">
-        <div className="flex items-center gap-3">
+    <div className="w-full border-b border-white/10 bg-gradient-to-r from-[#870000] via-[#A3000B] to-[#870000] text-white">
+      <div className="mx-auto flex min-h-[34px] max-w-[1480px] items-center justify-center px-3 py-1 text-[11px] font-medium sm:text-[12px] lg:h-10 lg:justify-between lg:px-6 lg:py-0 lg:text-[13px]">
+        <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2.5 lg:justify-start lg:gap-3">
           <div className="flex items-center gap-1.5">
-            <MapPin className="h-3.5 w-3.5 shrink-0 text-white" strokeWidth={2.2} />
+            <MapPin className="h-3.5 w-3.5 shrink-0 text-[#FFD000] lg:text-white" strokeWidth={2.2} />
             <span>Rampur, Jaunpur, Uttar Pradesh – 222203</span>
           </div>
           <span className="text-white/40" aria-hidden="true">
@@ -15,7 +15,7 @@ export function TopBar() {
           <span className="text-white/95">Since 2018</span>
         </div>
 
-        <div className="flex items-center gap-3.5">
+        <div className="hidden items-center gap-3.5 lg:flex">
           <a
             href="tel:+919616931943"
             className="flex items-center gap-1.5 text-white transition-colors hover:text-[#FFD500]"
